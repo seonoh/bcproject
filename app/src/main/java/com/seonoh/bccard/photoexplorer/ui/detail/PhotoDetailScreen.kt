@@ -17,6 +17,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
@@ -51,10 +53,13 @@ fun PhotoDetailRoute(
     viewModel: PhotoDetailViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val isFavorite by viewModel.isFavorite.collectAsStateWithLifecycle()
     PhotoDetailScreen(
         uiState = uiState,
+        isFavorite = isFavorite,
         onBack = onBack,
         onRetry = viewModel::loadDetail,
+        onFavoriteToggle = viewModel::toggleFavorite,
         modifier = modifier,
     )
 }
@@ -63,8 +68,10 @@ fun PhotoDetailRoute(
 @Composable
 fun PhotoDetailScreen(
     uiState: PhotoDetailUiState,
+    isFavorite: Boolean,
     onBack: () -> Unit,
     onRetry: () -> Unit,
+    onFavoriteToggle: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Scaffold(
@@ -78,6 +85,17 @@ fun PhotoDetailScreen(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = "뒤로",
                         )
+                    }
+                },
+                actions = {
+                    if (uiState is PhotoDetailUiState.Success) {
+                        IconButton(onClick = onFavoriteToggle) {
+                            Icon(
+                                imageVector = if (isFavorite) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder,
+                                contentDescription = if (isFavorite) "좋아요 취소" else "좋아요",
+                                tint = if (isFavorite) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+                            )
+                        }
                     }
                 },
             )

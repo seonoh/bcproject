@@ -47,10 +47,12 @@ fun PhotoListRoute(
     viewModel: PhotoListViewModel = hiltViewModel(),
 ) {
     val photos = viewModel.photos.collectAsLazyPagingItems()
+    val favoriteIds by viewModel.favoriteIds.collectAsStateWithLifecycle()
     PhotoListScreen(
         photos = photos,
+        favoriteIds = favoriteIds,
         onPhotoClick = onPhotoClick,
-        onFavoriteToggle = {},
+        onFavoriteToggle = viewModel::toggleFavorite,
         onFavoritesClick = onFavoritesClick,
         modifier = modifier,
     )
@@ -60,6 +62,7 @@ fun PhotoListRoute(
 @Composable
 fun PhotoListScreen(
     photos: LazyPagingItems<Photo>,
+    favoriteIds: Set<String>,
     onPhotoClick: (String) -> Unit,
     onFavoriteToggle: (Photo) -> Unit,
     onFavoritesClick: () -> Unit,
@@ -94,6 +97,7 @@ fun PhotoListScreen(
                 )
                 is LoadState.NotLoading -> PhotoGrid(
                     photos = photos,
+                    favoriteIds = favoriteIds,
                     onPhotoClick = onPhotoClick,
                     onFavoriteToggle = onFavoriteToggle,
                 )
@@ -105,6 +109,7 @@ fun PhotoListScreen(
 @Composable
 private fun PhotoGrid(
     photos: LazyPagingItems<Photo>,
+    favoriteIds: Set<String>,
     onPhotoClick: (String) -> Unit,
     onFavoriteToggle: (Photo) -> Unit,
 ) {
@@ -123,7 +128,7 @@ private fun PhotoGrid(
             val photo = photos[index] ?: return@items
             PhotoCard(
                 photo = photo,
-                isFavorite = false,
+                isFavorite = favoriteIds.contains(photo.id),
                 onClick = { onPhotoClick(photo.id) },
                 onFavoriteToggle = { onFavoriteToggle(photo) },
             )
@@ -208,6 +213,7 @@ private fun PhotoListScreenPreview() {
     SeonohbcprojectTheme {
         PhotoListScreen(
             photos = items,
+            favoriteIds = setOf(SamplePhotos.list[2].id),
             onPhotoClick = {},
             onFavoriteToggle = {},
             onFavoritesClick = {},
