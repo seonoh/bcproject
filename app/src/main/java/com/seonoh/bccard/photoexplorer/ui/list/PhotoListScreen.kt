@@ -34,6 +34,7 @@ import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
 import androidx.paging.compose.itemContentType
 import androidx.paging.compose.itemKey
+import com.seonoh.bccard.photoexplorer.core.network.ApiErrorMapper
 import com.seonoh.bccard.photoexplorer.domain.model.Photo
 import com.seonoh.bccard.photoexplorer.ui.list.component.PhotoCard
 import com.seonoh.bccard.photoexplorer.ui.theme.SeonohbcprojectTheme
@@ -92,7 +93,7 @@ fun PhotoListScreen(
             when (val refresh = photos.loadState.refresh) {
                 is LoadState.Loading -> LoadingView()
                 is LoadState.Error -> ErrorView(
-                    message = refresh.error.message ?: "사진을 불러오지 못했습니다",
+                    message = ApiErrorMapper.toUserMessage(refresh.error),
                     onRetry = { photos.retry() },
                 )
                 is LoadState.NotLoading -> PhotoGrid(
@@ -140,7 +141,7 @@ private fun PhotoGrid(
             }
             is LoadState.Error -> item(span = { GridItemSpan(maxLineSpan) }) {
                 AppendErrorFooter(
-                    message = append.error.message ?: "추가 로드 실패",
+                    message = ApiErrorMapper.toUserMessage(append.error),
                     onRetry = { photos.retry() },
                 )
             }

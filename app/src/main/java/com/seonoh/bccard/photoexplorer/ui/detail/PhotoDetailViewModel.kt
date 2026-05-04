@@ -4,6 +4,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
+import com.seonoh.bccard.photoexplorer.core.network.ApiErrorMapper
 import com.seonoh.bccard.photoexplorer.domain.model.Photo
 import com.seonoh.bccard.photoexplorer.domain.repository.FavoriteRepository
 import com.seonoh.bccard.photoexplorer.domain.repository.PhotoRepository
@@ -52,9 +53,7 @@ class PhotoDetailViewModel @Inject constructor(
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                _uiState.value = PhotoDetailUiState.Error(
-                    e.message ?: "사진 정보를 불러오지 못했습니다",
-                )
+                _uiState.value = PhotoDetailUiState.Error(ApiErrorMapper.toUserMessage(e))
             }
         }
     }
