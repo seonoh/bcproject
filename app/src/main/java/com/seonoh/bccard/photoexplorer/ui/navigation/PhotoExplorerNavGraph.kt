@@ -5,8 +5,7 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
-import androidx.navigation.toRoute
-import com.seonoh.bccard.photoexplorer.ui.detail.PhotoDetailScreen
+import com.seonoh.bccard.photoexplorer.ui.detail.PhotoDetailRoute
 import com.seonoh.bccard.photoexplorer.ui.list.PhotoListRoute
 
 @Composable
@@ -25,10 +24,8 @@ fun PhotoExplorerNavGraph(
                 onFavoritesClick = {},
             )
         }
-        composable<PhotoDetail> { backStackEntry ->
-            val args: PhotoDetail = backStackEntry.toRoute()
-            PhotoDetailScreen(
-                photoId = args.photoId,
+        composable<PhotoDetail> {
+            PhotoDetailRoute(
                 onBack = navController::popBackStack,
             )
         }
