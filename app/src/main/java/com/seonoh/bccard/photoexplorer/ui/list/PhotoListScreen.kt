@@ -23,11 +23,13 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.paging.LoadState
 import androidx.paging.PagingData
 import androidx.paging.compose.LazyPagingItems
@@ -36,6 +38,7 @@ import androidx.paging.compose.itemContentType
 import androidx.paging.compose.itemKey
 import com.seonoh.bccard.photoexplorer.core.network.ApiErrorMapper
 import com.seonoh.bccard.photoexplorer.domain.model.Photo
+import com.seonoh.bccard.photoexplorer.ui.common.DoubleBackToExit
 import com.seonoh.bccard.photoexplorer.ui.list.component.PhotoCard
 import com.seonoh.bccard.photoexplorer.ui.theme.SeonohbcprojectTheme
 import kotlinx.coroutines.flow.flowOf
@@ -49,6 +52,7 @@ fun PhotoListRoute(
 ) {
     val photos = viewModel.photos.collectAsLazyPagingItems()
     val favoriteIds by viewModel.favoriteIds.collectAsStateWithLifecycle()
+    DoubleBackToExit()
     PhotoListScreen(
         photos = photos,
         favoriteIds = favoriteIds,
