@@ -7,7 +7,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Surface
 import androidx.compose.ui.Modifier
-import com.seonoh.bccard.photoexplorer.ui.list.PhotoListRoute
+import com.seonoh.bccard.photoexplorer.ui.navigation.PhotoExplorerNavGraph
 import com.seonoh.bccard.photoexplorer.ui.theme.SeonohbcprojectTheme
 import dagger.hilt.android.AndroidEntryPoint
 
@@ -19,10 +19,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             SeonohbcprojectTheme {
                 Surface(modifier = Modifier.fillMaxSize()) {
-                    PhotoListRoute(
-                        onPhotoClick = {},
-                        onFavoritesClick = {},
-                    )
+                    PhotoExplorerNavGraph()
                 }
             }
         }
