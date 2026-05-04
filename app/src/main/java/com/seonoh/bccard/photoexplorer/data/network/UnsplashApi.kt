@@ -1,0 +1,14 @@
+package com.seonoh.bccard.photoexplorer.data.network
+
+import com.seonoh.bccard.photoexplorer.data.dto.PhotoDto
+import retrofit2.http.GET
+import retrofit2.http.Query
+
+interface UnsplashApi {
+
+    @GET("photos")
+    suspend fun getPhotos(
+        @Query("page") page: Int,
+        @Query("per_page") perPage: Int,
+    ): List<PhotoDto>
+}

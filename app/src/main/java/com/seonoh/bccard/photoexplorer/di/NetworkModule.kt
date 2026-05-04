@@ -2,6 +2,7 @@ package com.seonoh.bccard.photoexplorer.di
 
 import com.seonoh.bccard.photoexplorer.BuildConfig
 import com.seonoh.bccard.photoexplorer.data.network.AuthInterceptor
+import com.seonoh.bccard.photoexplorer.data.network.UnsplashApi
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -63,4 +64,9 @@ object NetworkModule {
             .addConverterFactory(json.asConverterFactory(contentType))
             .build()
     }
+
+    @Provides
+    @Singleton
+    fun provideUnsplashApi(retrofit: Retrofit): UnsplashApi =
+        retrofit.create(UnsplashApi::class.java)
 }
