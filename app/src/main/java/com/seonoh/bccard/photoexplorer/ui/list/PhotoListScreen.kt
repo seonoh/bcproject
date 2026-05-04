@@ -5,8 +5,10 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material.icons.Icons
@@ -21,16 +23,21 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.paging.LoadState
+import androidx.paging.PagingData
+import androidx.paging.compose.LazyPagingItems
+import androidx.paging.compose.collectAsLazyPagingItems
+import androidx.paging.compose.itemContentType
+import androidx.paging.compose.itemKey
 import com.seonoh.bccard.photoexplorer.domain.model.Photo
 import com.seonoh.bccard.photoexplorer.ui.list.component.PhotoCard
 import com.seonoh.bccard.photoexplorer.ui.theme.SeonohbcprojectTheme
+import kotlinx.coroutines.flow.flowOf
 
 @Composable
 fun PhotoListRoute(
@@ -39,10 +46,9 @@ fun PhotoListRoute(
     modifier: Modifier = Modifier,
     viewModel: PhotoListViewModel = hiltViewModel(),
 ) {
-    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val photos = viewModel.photos.collectAsLazyPagingItems()
     PhotoListScreen(
-        uiState = uiState,
-        onRetry = viewModel::loadPhotos,
+        photos = photos,
         onPhotoClick = onPhotoClick,
         onFavoriteToggle = {},
         onFavoritesClick = onFavoritesClick,
@@ -53,8 +59,7 @@ fun PhotoListRoute(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PhotoListScreen(
-    uiState: PhotoListUiState,
-    onRetry: () -> Unit,
+    photos: LazyPagingItems<Photo>,
     onPhotoClick: (String) -> Unit,
     onFavoriteToggle: (Photo) -> Unit,
     onFavoritesClick: () -> Unit,
@@ -81,16 +86,16 @@ fun PhotoListScreen(
                 .fillMaxSize()
                 .padding(innerPadding),
         ) {
-            when (uiState) {
-                PhotoListUiState.Loading -> LoadingView()
-                is PhotoListUiState.Success -> PhotoGrid(
-                    photos = uiState.photos,
+            when (val refresh = photos.loadState.refresh) {
+                is LoadState.Loading -> LoadingView()
+                is LoadState.Error -> ErrorView(
+                    message = refresh.error.message ?: "사진을 불러오지 못했습니다",
+                    onRetry = { photos.retry() },
+                )
+                is LoadState.NotLoading -> PhotoGrid(
+                    photos = photos,
                     onPhotoClick = onPhotoClick,
                     onFavoriteToggle = onFavoriteToggle,
-                )
-                is PhotoListUiState.Error -> ErrorView(
-                    message = uiState.message,
-                    onRetry = onRetry,
                 )
             }
         }
@@ -99,7 +104,7 @@ fun PhotoListScreen(
 
 @Composable
 private fun PhotoGrid(
-    photos: List<Photo>,
+    photos: LazyPagingItems<Photo>,
     onPhotoClick: (String) -> Unit,
     onFavoriteToggle: (Photo) -> Unit,
 ) {
@@ -110,13 +115,31 @@ private fun PhotoGrid(
         verticalArrangement = Arrangement.spacedBy(8.dp),
         modifier = Modifier.fillMaxSize(),
     ) {
-        items(items = photos, key = { it.id }) { photo ->
+        items(
+            count = photos.itemCount,
+            key = photos.itemKey { it.id },
+            contentType = photos.itemContentType { "Photo" },
+        ) { index ->
+            val photo = photos[index] ?: return@items
             PhotoCard(
                 photo = photo,
                 isFavorite = false,
                 onClick = { onPhotoClick(photo.id) },
                 onFavoriteToggle = { onFavoriteToggle(photo) },
             )
+        }
+
+        when (val append = photos.loadState.append) {
+            is LoadState.Loading -> item(span = { GridItemSpan(maxLineSpan) }) {
+                LoadingFooter()
+            }
+            is LoadState.Error -> item(span = { GridItemSpan(maxLineSpan) }) {
+                AppendErrorFooter(
+                    message = append.error.message ?: "추가 로드 실패",
+                    onRetry = { photos.retry() },
+                )
+            }
+            is LoadState.NotLoading -> Unit
         }
     }
 }
@@ -129,9 +152,23 @@ private fun LoadingView() {
 }
 
 @Composable
+private fun LoadingFooter() {
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(16.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        CircularProgressIndicator()
+    }
+}
+
+@Composable
 private fun ErrorView(message: String, onRetry: () -> Unit) {
     Column(
-        modifier = Modifier.fillMaxSize().padding(24.dp),
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(24.dp),
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
@@ -145,41 +182,32 @@ private fun ErrorView(message: String, onRetry: () -> Unit) {
     }
 }
 
-@Preview(showBackground = true, showSystemUi = true)
 @Composable
-private fun PhotoListScreenSuccessPreview() {
-    SeonohbcprojectTheme {
-        PhotoListScreen(
-            uiState = PhotoListUiState.Success(SamplePhotos.list),
-            onRetry = {},
-            onPhotoClick = {},
-            onFavoriteToggle = {},
-            onFavoritesClick = {},
+private fun AppendErrorFooter(message: String, onRetry: () -> Unit) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(16.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Text(
+            text = message,
+            style = MaterialTheme.typography.bodyMedium,
         )
+        Button(onClick = onRetry, modifier = Modifier.padding(top = 8.dp)) {
+            Text("다시 시도")
+        }
     }
 }
 
+//테스트 데이터 추후 제거 필요.
 @Preview(showBackground = true, showSystemUi = true)
 @Composable
-private fun PhotoListScreenLoadingPreview() {
+private fun PhotoListScreenPreview() {
+    val items = flowOf(PagingData.from(SamplePhotos.list)).collectAsLazyPagingItems()
     SeonohbcprojectTheme {
         PhotoListScreen(
-            uiState = PhotoListUiState.Loading,
-            onRetry = {},
-            onPhotoClick = {},
-            onFavoriteToggle = {},
-            onFavoritesClick = {},
-        )
-    }
-}
-
-@Preview(showBackground = true, showSystemUi = true)
-@Composable
-private fun PhotoListScreenErrorPreview() {
-    SeonohbcprojectTheme {
-        PhotoListScreen(
-            uiState = PhotoListUiState.Error("네트워크 연결을 확인해주세요"),
-            onRetry = {},
+            photos = items,
             onPhotoClick = {},
             onFavoriteToggle = {},
             onFavoritesClick = {},

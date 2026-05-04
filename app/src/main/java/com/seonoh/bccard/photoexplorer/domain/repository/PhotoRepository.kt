@@ -1,8 +1,10 @@
 package com.seonoh.bccard.photoexplorer.domain.repository
 
+import androidx.paging.PagingData
 import com.seonoh.bccard.photoexplorer.domain.model.Photo
+import kotlinx.coroutines.flow.Flow
 
 interface PhotoRepository {
 
-    suspend fun getPhotos(page: Int, perPage: Int): List<Photo>
+    fun getPhotos(): Flow<PagingData<Photo>>
 }
