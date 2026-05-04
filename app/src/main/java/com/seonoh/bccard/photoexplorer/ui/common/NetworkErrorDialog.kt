@@ -1,28 +1,34 @@
 package com.seonoh.bccard.photoexplorer.ui.common
 
-import androidx.compose.material3.AlertDialog
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Warning
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Snackbar
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 
 @Composable
-fun NetworkErrorDialog(
-    onRetry: () -> Unit,
-    onExit: () -> Unit,
-) {
-    AlertDialog(
-        onDismissRequest = {},
-        title = { Text("네트워크 연결 끊김") },
-        text = { Text("인터넷 연결을 확인한 뒤 다시 시도해주세요.") },
-        confirmButton = {
-            TextButton(onClick = onRetry) {
-                Text("재시도")
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onExit) {
-                Text("종료")
-            }
-        },
-    )
+fun NetworkOfflineBanner(modifier: Modifier = Modifier) {
+    Snackbar(
+        modifier = modifier.padding(16.dp),
+        containerColor = MaterialTheme.colorScheme.errorContainer,
+        contentColor = MaterialTheme.colorScheme.onErrorContainer,
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Icon(
+                imageVector = Icons.Filled.Warning,
+                contentDescription = null,
+            )
+            Spacer(modifier = Modifier.width(8.dp))
+            Text("네트워크 연결 상태를 확인해주세요. 좋아요 목록은 확인 가능해요.")
+        }
+    }
 }

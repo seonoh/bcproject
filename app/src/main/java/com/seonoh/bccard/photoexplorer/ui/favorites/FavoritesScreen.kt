@@ -59,7 +59,7 @@ fun FavoritesScreen(
         modifier = modifier,
         topBar = {
             TopAppBar(
-                title = { Text("좋아요 목록") },
+                title = { Text("Favorite Photos") },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(

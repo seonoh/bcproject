@@ -95,7 +95,7 @@ fun PhotoDetailScreen(
                             Icon(
                                 imageVector = if (isFavorite) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder,
                                 contentDescription = if (isFavorite) "좋아요 취소" else "좋아요",
-                                tint = if (isFavorite) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+                                tint = if (isFavorite) Color.Red else MaterialTheme.colorScheme.onSurface,
                             )
                         }
                     }

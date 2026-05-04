@@ -66,30 +66,20 @@ fun PhotoCard(
             Icon(
                 imageVector = if (isFavorite) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder,
                 contentDescription = if (isFavorite) "좋아요 취소" else "좋아요",
-                tint = if (isFavorite) MaterialTheme.colorScheme.primary else Color.White,
+                tint = if (isFavorite) Color.Red else Color.White,
             )
         }
 
-        Row(
+        Text(
+            text = photo.user.name ?: photo.user.username,
+            color = Color.White,
+            style = MaterialTheme.typography.labelMedium,
             modifier = Modifier
                 .align(Alignment.BottomStart)
                 .fillMaxWidth()
                 .background(Color.Black.copy(alpha = 0.4f))
                 .padding(horizontal = 10.dp, vertical = 6.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween,
-        ) {
-            Text(
-                text = photo.user.name ?: photo.user.username,
-                color = Color.White,
-                style = MaterialTheme.typography.labelMedium,
-            )
-            Text(
-                text = "♥ ${photo.likes}",
-                color = Color.White,
-                style = MaterialTheme.typography.labelSmall,
-            )
-        }
+        )
     }
 }
 
