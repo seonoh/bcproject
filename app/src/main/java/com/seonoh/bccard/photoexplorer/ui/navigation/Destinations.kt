@@ -7,3 +7,6 @@ data object PhotoList
 
 @Serializable
 data class PhotoDetail(val photoId: String)
+
+@Serializable
+data object Favorites
