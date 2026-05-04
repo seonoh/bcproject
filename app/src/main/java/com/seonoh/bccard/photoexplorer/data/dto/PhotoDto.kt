@@ -19,6 +19,11 @@ data class PhotoDto(
     @SerialName("urls") val urls: PhotoUrlsDto,
     @SerialName("user") val user: UserDto,
     @SerialName("links") val links: PhotoLinksDto? = null,
+    @SerialName("views") val views: Int? = null,
+    @SerialName("downloads") val downloads: Int? = null,
+    @SerialName("exif") val exif: ExifDto? = null,
+    @SerialName("location") val location: LocationDto? = null,
+    @SerialName("tags") val tags: List<TagDto>? = null,
 )
 
 @Serializable

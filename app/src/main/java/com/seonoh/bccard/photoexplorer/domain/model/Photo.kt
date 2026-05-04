@@ -10,4 +10,9 @@ data class Photo(
     val height: Int,
     val color: String?,
     val likes: Int,
+    val views: Int? = null,
+    val downloads: Int? = null,
+    val exif: Exif? = null,
+    val location: Location? = null,
+    val tags: List<String> = emptyList(),
 )
