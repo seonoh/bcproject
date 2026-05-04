@@ -7,4 +7,6 @@ import kotlinx.coroutines.flow.Flow
 interface PhotoRepository {
 
     fun getPhotos(): Flow<PagingData<Photo>>
+
+    suspend fun getPhotoDetail(id: String): Photo
 }

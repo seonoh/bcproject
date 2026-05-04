@@ -3,6 +3,7 @@ package com.seonoh.bccard.photoexplorer.data.repository
 import androidx.paging.Pager
 import androidx.paging.PagingConfig
 import androidx.paging.PagingData
+import com.seonoh.bccard.photoexplorer.data.mapper.toDomain
 import com.seonoh.bccard.photoexplorer.data.network.UnsplashApi
 import com.seonoh.bccard.photoexplorer.data.paging.PhotoPagingSource
 import com.seonoh.bccard.photoexplorer.domain.model.Photo
@@ -24,6 +25,9 @@ class PhotoRepositoryImpl @Inject constructor(
         ),
         pagingSourceFactory = { PhotoPagingSource(api) },
     ).flow
+
+    override suspend fun getPhotoDetail(id: String): Photo =
+        api.getPhotoDetail(id).toDomain()
 
     companion object {
         private const val PAGE_SIZE = 30
