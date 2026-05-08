@@ -9,4 +9,6 @@ interface PhotoRepository {
     fun getPhotos(): Flow<PagingData<Photo>>
 
     suspend fun getPhotoDetail(id: String): Photo
+
+    suspend fun trackDownload(id: String)
 }

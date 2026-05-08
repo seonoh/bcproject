@@ -17,4 +17,9 @@ interface UnsplashApi {
     suspend fun getPhotoDetail(
         @Path("id") id: String,
     ): PhotoDto
+
+    @GET("photos/{id}/download")
+    suspend fun trackDownload(
+        @Path("id") id: String,
+    )
 }

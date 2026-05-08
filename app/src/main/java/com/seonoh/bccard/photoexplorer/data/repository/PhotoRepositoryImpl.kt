@@ -29,6 +29,10 @@ class PhotoRepositoryImpl @Inject constructor(
     override suspend fun getPhotoDetail(id: String): Photo =
         api.getPhotoDetail(id).toDomain()
 
+    override suspend fun trackDownload(id: String) {
+        api.trackDownload(id)
+    }
+
     companion object {
         private const val PAGE_SIZE = 30
     }

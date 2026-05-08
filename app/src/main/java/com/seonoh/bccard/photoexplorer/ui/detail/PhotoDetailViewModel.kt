@@ -50,6 +50,14 @@ class PhotoDetailViewModel @Inject constructor(
             try {
                 val photo = repository.getPhotoDetail(photoId)
                 _uiState.value = PhotoDetailUiState.Success(photo)
+
+                viewModelScope.launch {
+                    try {
+                        repository.trackDownload(photoId)
+                    } catch (_: Exception) {
+
+                    }
+                }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
