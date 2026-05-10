@@ -2,6 +2,8 @@ package com.seonoh.bccard.photoexplorer.data.paging
 
 import androidx.paging.PagingSource
 import androidx.paging.PagingState
+import com.seonoh.bccard.photoexplorer.core.network.RateLimitExceededException
+import com.seonoh.bccard.photoexplorer.core.network.RateLimitManager
 import com.seonoh.bccard.photoexplorer.data.mapper.toDomain
 import com.seonoh.bccard.photoexplorer.data.network.UnsplashApi
 import com.seonoh.bccard.photoexplorer.domain.model.Photo
@@ -10,9 +12,13 @@ import java.io.IOException
 
 class PhotoPagingSource(
     private val api: UnsplashApi,
+    private val rateLimitManager: RateLimitManager,
 ) : PagingSource<Int, Photo>() {
 
     override suspend fun load(params: LoadParams<Int>): LoadResult<Int, Photo> {
+        if (rateLimitManager.isExhausted()) {
+            return LoadResult.Error(RateLimitExceededException())
+        }
         val page = params.key ?: STARTING_PAGE
         return try {
             val photos = api.getPhotos(page = page, perPage = params.loadSize)

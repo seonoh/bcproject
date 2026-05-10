@@ -3,6 +3,7 @@ package com.seonoh.bccard.photoexplorer.data.repository
 import androidx.paging.Pager
 import androidx.paging.PagingConfig
 import androidx.paging.PagingData
+import com.seonoh.bccard.photoexplorer.core.network.RateLimitManager
 import com.seonoh.bccard.photoexplorer.data.mapper.toDomain
 import com.seonoh.bccard.photoexplorer.data.network.UnsplashApi
 import com.seonoh.bccard.photoexplorer.data.paging.PhotoPagingSource
@@ -15,6 +16,7 @@ import javax.inject.Singleton
 @Singleton
 class PhotoRepositoryImpl @Inject constructor(
     private val api: UnsplashApi,
+    private val rateLimitManager: RateLimitManager,
 ) : PhotoRepository {
 
     override fun getPhotos(): Flow<PagingData<Photo>> = Pager(
@@ -23,7 +25,7 @@ class PhotoRepositoryImpl @Inject constructor(
             initialLoadSize = PAGE_SIZE,
             enablePlaceholders = false,
         ),
-        pagingSourceFactory = { PhotoPagingSource(api) },
+        pagingSourceFactory = { PhotoPagingSource(api, rateLimitManager) },
     ).flow
 
     override suspend fun getPhotoDetail(id: String): Photo =

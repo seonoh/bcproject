@@ -2,6 +2,7 @@ package com.seonoh.bccard.photoexplorer.di
 
 import com.seonoh.bccard.photoexplorer.BuildConfig
 import com.seonoh.bccard.photoexplorer.data.network.AuthInterceptor
+import com.seonoh.bccard.photoexplorer.data.network.RateLimitInterceptor
 import com.seonoh.bccard.photoexplorer.data.network.UnsplashApi
 import dagger.Module
 import dagger.Provides
@@ -42,9 +43,11 @@ object NetworkModule {
     @Singleton
     fun provideOkHttpClient(
         authInterceptor: AuthInterceptor,
+        rateLimitInterceptor: RateLimitInterceptor,
         loggingInterceptor: HttpLoggingInterceptor,
     ): OkHttpClient = OkHttpClient.Builder()
         .addInterceptor(authInterceptor)
+        .addInterceptor(rateLimitInterceptor)
         .addInterceptor(loggingInterceptor)
         .connectTimeout(15, TimeUnit.SECONDS)
         .readTimeout(15, TimeUnit.SECONDS)
